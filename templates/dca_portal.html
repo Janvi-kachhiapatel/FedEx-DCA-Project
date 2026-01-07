@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-end mb-4 animate-up">
+    <div>
+        <h4 class="fw-bold mb-0">Agent Workspace</h4>
+        <p class="text-muted">Manage assigned recovery targets</p>
+    </div>
+    <span class="badge bg-primary rounded-pill px-3 py-2">{{ cases|length }} Active Tasks</span>
+</div>
+
+{% if cases|length == 0 %}
+    <div class="text-center py-5 animate-up">
+        <i class="fas fa-check-circle fa-4x text-success mb-3" style="opacity: 0.8;"></i>
+        <h3>All Systems Clear</h3>
+        <p class="text-muted">No pending actions required at this time.</p>
+    </div>
+{% else %}
+    <div class="row g-4">
+        {% for case in cases %}
+        <div class="col-md-6 col-lg-4 animate-up delay-{{ loop.index % 3 }}">
+            <div class="glass-card h-100 position-relative overflow-hidden" 
+                 style="border-left: 5px solid 
+                 {% if 'CRITICAL' in case.priority %}#ff6b6b
+                 {% elif 'MEDIUM' in case.priority %}#fcc419
+                 {% else %}#51cf66{% endif %};">
+                
+                <div class="p-4">
+                    <div class="d-flex justify-content-between mb-3">
+                        <h5 class="fw-bold mb-0">{{ case.customer_name }}</h5>
+                        {% if 'CRITICAL' in case.priority %}
+                        <span class="small text-danger fw-bold animate-pulse"><i class="fas fa-circle fa-xs me-1"></i>URGENT</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between small text-muted mb-1">
+                            <span>Amount Due</span>
+                            <span class="fw-bold text-dark">${{ case.amount }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between small text-muted">
+                            <span>Days Overdue</span>
+                            <span class="fw-bold text-dark">{{ case.days_overdue }} Days</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-light bg-opacity-10 p-2 rounded mb-3">
+                        <small class="text-muted d-block mb-1">AI RECOVERY PROBABILITY</small>
+                        <div class="d-flex align-items-center">
+                            <div class="progress flex-grow-1 me-2" style="height: 8px;">
+                                <div class="progress-bar bg-info" style="width: {{ case.recovery_prob }}%"></div>
+                            </div>
+                            <small class="fw-bold">{{ case.recovery_prob }}%</small>
+                        </div>
+                    </div>
+
+                    {% if case.days_overdue > 60 %}
+                        <div class="alert alert-danger py-2 px-3 mb-3 small rounded-3">
+                            <i class="fas fa-bell me-1"></i> SLA Breach Risk High
+                        </div>
+                    {% endif %}
+
+                    <div class="d-grid gap-2 mt-auto">
+                        <form action="/update_case/{{ case.id }}" method="POST">
+                            <div class="btn-group w-100" role="group">
+                                <button type="submit" name="action" value="resolve" class="btn btn-success rounded-start-3">COLLECT</button>
+                                <button type="submit" name="action" value="escalate" class="btn btn-outline-secondary rounded-end-3">ESCALATE</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+{% endif %}
+
+<style>
+    @keyframes pulse-red {
+        0% { opacity: 1; }
+        50% { opacity: 0.5; }
+        100% { opacity: 1; }
+    }
+    .animate-pulse { animation: pulse-red 1.5s infinite; }
+</style>
+
+{% endblock %}

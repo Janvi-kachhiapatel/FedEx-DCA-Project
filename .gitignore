@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Database (Don't upload your live database)
+database.db
+*.sqlite3
+
+# Environment / Secrets
+.env
+venv/
+ENV/
+
+# Uploads folder
+uploads/
+*.csv
+
+# IDE (VS Code)
+.vscode/

@@ -1,0 +1,157 @@
+/* --- VARIABLES & THEMES --- */
+:root {
+    --primary: #4d148c; /* FedEx Purple */
+    --accent: #00d4ff; /* Tech Blue */
+    --bg-color: #f0f2f5;
+    --text-color: #2d3436;
+    --card-bg: #ffffff;
+    --nav-bg: #ffffff;
+    --shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+    --border: 1px solid rgba(255, 255, 255, 0.18);
+    --gradient: linear-gradient(135deg, #4d148c 0%, #9d4edd 100%);
+    --glass: rgba(255, 255, 255, 0.7);
+}
+
+.dark-mode {
+    --bg-color: #0f172a;
+    --text-color: #e2e8f0;
+    --card-bg: #1e293b;
+    --nav-bg: #1e293b;
+    --shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+    --border: 1px solid rgba(255, 255, 255, 0.05);
+    --gradient: linear-gradient(135deg, #6d28d9 0%, #3b82f6 100%);
+    --glass: rgba(30, 41, 59, 0.7);
+}
+
+/* --- GLOBAL ANIMATIONS --- */
+body {
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    font-family: 'Segoe UI', Roboto, sans-serif;
+    transition: background-color 0.4s ease, color 0.4s ease;
+    overflow-x: hidden;
+}
+
+/* Smooth Fade In */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-up {
+    animation: fadeIn 0.6s ease-out forwards;
+}
+
+.delay-1 { animation-delay: 0.1s; }
+.delay-2 { animation-delay: 0.2s; }
+.delay-3 { animation-delay: 0.3s; }
+
+/* --- COMPONENTS --- */
+
+/* Navbar */
+.navbar-custom {
+    background: var(--nav-bg);
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(10px);
+    border-bottom: var(--border);
+    transition: background-color 0.4s ease;
+}
+
+/* Glassmorphism Cards */
+.glass-card {
+    background: var(--glass);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: var(--border);
+    border-radius: 20px;
+    box-shadow: var(--shadow);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.glass-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 40px 0 rgba(31, 38, 135, 0.25);
+}
+
+/* Buttons */
+.btn-fx {
+    background: var(--gradient);
+    border: none;
+    color: white;
+    padding: 10px 25px;
+    border-radius: 50px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+    z-index: 1;
+}
+
+.btn-fx::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; width: 0%; height: 100%;
+    background: rgba(255,255,255,0.2);
+    transition: width 0.3s ease;
+    z-index: -1;
+}
+
+.btn-fx:hover::before { width: 100%; }
+.btn-fx:hover { transform: scale(1.05); box-shadow: 0 0 20px rgba(77, 20, 140, 0.4); }
+
+/* Inputs */
+.form-control-custom {
+    background: var(--bg-color);
+    border: 1px solid rgba(77, 20, 140, 0.2);
+    color: var(--text-color);
+    border-radius: 12px;
+    padding: 12px 15px;
+    transition: all 0.3s ease;
+}
+
+.form-control-custom:focus {
+    box-shadow: 0 0 15px rgba(77, 20, 140, 0.3);
+    border-color: var(--primary);
+    background: var(--card-bg);
+}
+
+/* Stats Cards */
+.stat-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    color: white;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+}
+
+/* Priority Badges */
+.badge-glow {
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-weight: bold;
+    letter-spacing: 0.5px;
+}
+.badge-high { background: rgba(220, 53, 69, 0.15); color: #ff6b6b; border: 1px solid rgba(220, 53, 69, 0.3); }
+.badge-med { background: rgba(255, 193, 7, 0.15); color: #fcc419; border: 1px solid rgba(255, 193, 7, 0.3); }
+.badge-low { background: rgba(25, 135, 84, 0.15); color: #51cf66; border: 1px solid rgba(25, 135, 84, 0.3); }
+
+/* Toggle Switch */
+.switch {
+    position: relative; display: inline-block; width: 50px; height: 26px;
+}
+.switch input { opacity: 0; width: 0; height: 0; }
+.slider {
+    position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
+    background-color: #ccc; transition: .4s; border-radius: 34px;
+}
+.slider:before {
+    position: absolute; content: ""; height: 18px; width: 18px; left: 4px; bottom: 4px;
+    background-color: white; transition: .4s; border-radius: 50%;
+}
+input:checked + .slider { background-color: var(--primary); }
+input:checked + .slider:before { transform: translateX(24px); }

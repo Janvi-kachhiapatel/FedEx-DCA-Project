@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<!-- Stats Row -->
+<div class="row g-4 mb-5">
+    <!-- Total Cases -->
+    <div class="col-md-3 animate-up delay-1">
+        <div class="glass-card p-4 d-flex align-items-center justify-content-between">
+            <div>
+                <h6 class="text-muted text-uppercase small mb-2">Total Cases</h6>
+                <h2 class="fw-bold mb-0">{{ total_cases }}</h2>
+            </div>
+            <div class="stat-icon" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                <i class="fas fa-folder-open"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recovered -->
+    <div class="col-md-3 animate-up delay-2">
+        <div class="glass-card p-4 d-flex align-items-center justify-content-between">
+            <div>
+                <h6 class="text-muted text-uppercase small mb-2">Recovered Value</h6>
+                <h2 class="fw-bold mb-0 text-success">${{ recovered }}</h2>
+            </div>
+            <div class="stat-icon" style="background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);">
+                <i class="fas fa-check-double"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pending -->
+    <div class="col-md-3 animate-up delay-3">
+        <div class="glass-card p-4 d-flex align-items-center justify-content-between">
+            <div>
+                <h6 class="text-muted text-uppercase small mb-2">Pending Actions</h6>
+                <h2 class="fw-bold mb-0 text-warning">{{ pending }}</h2>
+            </div>
+            <div class="stat-icon" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                <i class="fas fa-clock"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Total Value -->
+    <div class="col-md-3 animate-up delay-1">
+        <div class="glass-card p-4 d-flex align-items-center justify-content-between">
+            <div>
+                <h6 class="text-muted text-uppercase small mb-2">At Risk</h6>
+                <h2 class="fw-bold mb-0 text-info">${{ total_amount }}</h2>
+            </div>
+            <div class="stat-icon" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                <i class="fas fa-dollar-sign"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Upload Section -->
+<div class="glass-card p-4 mb-5 animate-up">
+    <div class="row align-items-center">
+        <div class="col-md-8">
+            <h5 class="fw-bold mb-1"><i class="fas fa-cloud-upload-alt text-primary me-2"></i>Ingest Case Data</h5>
+            <p class="text-muted small mb-0">Bulk upload CSV files to trigger AI analysis and allocation.</p>
+        </div>
+        <div class="col-md-4 text-md-end">
+            <form action="/upload" method="post" enctype="multipart/form-data">
+                <div class="input-group">
+                    <input type="file" name="file" class="form-control form-control-custom" accept=".csv" required>
+                    <button type="submit" class="btn btn-fx">UPLOAD</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Live Data Table -->
+<div class="glass-card p-4 animate-up">
+    <h5 class="fw-bold mb-4"><i class="fas fa-stream me-2"></i>Live Intelligence Feed</h5>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr class="text-muted small text-uppercase">
+                    <th class="fw-bold">Client</th>
+                    <th class="fw-bold">Exposure</th>
+                    <th class="fw-bold">AI Score</th>
+                    <th class="fw-bold">Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for case in cases %}
+                <tr>
+                    <td>
+                        <div class="fw-bold">{{ case.customer_name }}</div>
+                        <small class="text-muted">ID: #{{ case.id }}</small>
+                    </td>
+                    <td class="fw-bold">${{ case.amount }}</td>
+                    <td>
+                        <div class="d-flex align-items-center">
+                            <span class="me-2 small fw-bold" style="width: 40px;">{{ case.recovery_prob }}%</span>
+                            <div class="progress flex-grow-1" style="height: 6px; background: rgba(0,0,0,0.1);">
+                                <div class="progress-bar rounded-pill" role="progressbar" 
+                                     style="width: {{ case.recovery_prob }}%; background: var(--gradient);"></div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        {% if case.status == 'Closed' %}
+                            <span class="badge badge-glow badge-low"><i class="fas fa-check me-1"></i> RESOLVED</span>
+                        {% else %}
+                            {% if 'CRITICAL' in case.priority %}
+                                <span class="badge badge-glow badge-high"><i class="fas fa-exclamation-triangle me-1"></i> CRITICAL</span>
+                            {% else %}
+                                <span class="badge badge-glow badge-med">PENDING</span>
+                            {% endif %}
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

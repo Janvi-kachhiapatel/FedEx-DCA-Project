@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register | FedEx DCA</title>
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- STYLES BUILT-IN (No external file needed) --- */
+        :root {
+            --bg-color: #f0f2f5;
+            --text-color: #2d3436;
+            --card-bg: #ffffff;
+            --input-bg: #f8f9fa;
+            --border: #e9ecef;
+            --primary: #4d148c;
+            --gradient: linear-gradient(135deg, #4d148c 0%, #9d4edd 100%);
+        }
+
+        /* Dark Mode Variables */
+        .dark-mode {
+            --bg-color: #0f172a;
+            --text-color: #e2e8f0;
+            --card-bg: #1e293b;
+            --input-bg: #334155;
+            --border: #334155;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Poppins', sans-serif;
+            min-height: 100vh;
+            transition: background 0.3s, color 0.3s;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .glass-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .form-control-custom {
+            background-color: var(--input-bg);
+            border: 1px solid var(--border);
+            color: var(--text-color);
+            border-radius: 12px;
+            padding: 12px;
+        }
+        
+        .form-control-custom:focus {
+            background-color: var(--card-bg);
+            border-color: var(--primary);
+            box-shadow: 0 0 0 0.2rem rgba(77, 20, 140, 0.25);
+            color: var(--text-color);
+        }
+
+        .btn-fx {
+            background: var(--gradient);
+            border: none;
+            color: white;
+            padding: 12px;
+            border-radius: 12px;
+            font-weight: bold;
+            width: 100%;
+            transition: transform 0.2s;
+        }
+        .btn-fx:hover { transform: translateY(-2px); }
+
+        .animate-up { animation: fadeInUp 0.6s ease-out; }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Simple Navbar with Dark Mode Toggle -->
+    <nav class="navbar py-3" style="background: var(--card-bg); border-bottom: 1px solid var(--border);">
+        <div class="container d-flex justify-content-between align-items-center">
+            <a class="navbar-brand fw-bold" href="/" style="color: var(--primary); font-size: 1.5rem;">
+                <i class="fas fa-cube"></i> FedEx DCA
+            </a>
+            <div class="d-flex align-items-center gap-2">
+                <i class="fas fa-sun text-warning"></i>
+                <label class="switch" style="position: relative; display: inline-block; width: 40px; height: 22px;">
+                    <input type="checkbox" id="themeToggle" style="opacity: 0; width: 0; height: 0;">
+                    <span class="slider" style="position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .4s; border-radius: 34px;"></span>
+                </label>
+                <script>
+                    document.getElementById('slider').style = "position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .4s; border-radius: 34px; width: 100%; height: 100%;"; // Fix slider
+                </script>
+                <i class="fas fa-moon text-primary"></i>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Content -->
+    <div class="container flex-grow-1 d-flex align-items-center justify-content-center py-5">
+        <div class="row justify-content-center w-100">
+            <div class="col-md-5 col-lg-4 animate-up">
+                <div class="glass-card p-5 text-center">
+                    <div class="mb-4">
+                        <i class="fas fa-user-plus fa-3x" style="color: var(--primary);"></i>
+                    </div>
+                    <h2 class="fw-bold mb-1">Create Account</h2>
+                    <p class="text-muted mb-4">Join the Recovery Network</p>
+
+                    <!-- Flash Messages -->
+                    {% with messages = get_flashed_messages(with_categories=true) %}
+                        {% if messages %}
+                            <div class="alert alert-{{ 'danger' if messages[0][0] == 'error' else 'success' }} mb-3 rounded-3">
+                                {{ messages[0][1] }}
+                            </div>
+                        {% endif %}
+                    {% endwith %}
+
+                    <form method="POST">
+                        <!-- Role -->
+                        <div class="mb-3 text-start">
+                            <label class="form-label small fw-bold">I AM A...</label>
+                            <select class="form-select form-control-custom" id="roleSelect" name="role" onchange="toggleFields()" required>
+                                <option value="" disabled selected>Select Role</option>
+                                <option value="admin">FedEx Admin (Manager)</option>
+                                <option value="agent">DCA Agent (Collector)</option>
+                            </select>
+                        </div>
+
+                        <!-- Name -->
+                        <div class="mb-3 text-start">
+                            <label class="form-label small fw-bold">FULL NAME</label>
+                            <input type="text" name="full_name" class="form-control form-control-custom" placeholder="John Doe" required>
+                        </div>
+
+                        <!-- Dynamic Admin Field -->
+                        <div class="mb-3 text-start" id="adminField" style="display: none;">
+                            <label class="form-label small text-primary fw-bold">EMPLOYEE ID</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-transparent border-end-0"><i class="fas fa-id-badge text-muted"></i></span>
+                                <input type="text" name="employee_id" class="form-control form-control-custom border-start-0 ps-0" placeholder="e.g. EMP-992">
+                            </div>
+                        </div>
+
+                        <!-- Dynamic Agent Field -->
+                        <div class="mb-3 text-start" id="agentField" style="display: none;">
+                            <label class="form-label small text-success fw-bold">AGENCY CODE</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-transparent border-end-0"><i class="fas fa-certificate text-muted"></i></span>
+                                <input type="text" name="agency_code" class="form-control form-control-custom border-start-0 ps-0" placeholder="e.g. AGC-500">
+                            </div>
+                        </div>
+
+                        <!-- Username -->
+                        <div class="mb-3 text-start">
+                            <label class="form-label small fw-bold">USERNAME</label>
+                            <input type="text" name="username" class="form-control form-control-custom" placeholder="Choose username" required>
+                        </div>
+
+                        <!-- Password -->
+                        <div class="mb-4 text-start">
+                            <label class="form-label small fw-bold">PASSWORD</label>
+                            <input type="password" name="password" class="form-control form-control-custom" placeholder="••••••••" required>
+                        </div>
+
+                        <button type="submit" class="btn btn-fx">CREATE ACCOUNT</button>
+                    </form>
+                    
+                    <p class="mt-4 small text-muted">
+                        Have an account? <a href="/login" style="color: var(--primary); text-decoration: none; font-weight: bold;">Login here</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script -->
+    <script>
+        function toggleFields() {
+            var role = document.getElementById("roleSelect").value;
+            document.getElementById("adminField").style.display = (role === "admin") ? "block" : "none";
+            document.getElementById("agentField").style.display = (role === "agent") ? "block" : "none";
+        }
+
+        // Dark Mode Logic
+        const toggle = document.getElementById('themeToggle');
+        const body = document.body;
+        
+        if(localStorage.getItem('theme') === 'dark') {
+            body.classList.add('dark-mode');
+            toggle.checked = true;
+        }
+
+        toggle.addEventListener('change', () => {
+            if(toggle.checked) {
+                body.classList.add('dark-mode');
+                localStorage.setItem('theme', 'dark');
+            } else {
+                body.classList.remove('dark-mode');
+                localStorage.setItem('theme', 'light');
+            }
+        });
+    </script>
+</body>
+</html>
